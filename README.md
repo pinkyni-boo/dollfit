@@ -1,36 +1,103 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DollFit (Mùa 1 Alpha)
 
-## Getting Started
+DollFit là web app `AI Fashion Studio` cá nhân hóa.  
+Bản hiện tại tập trung đúng scope Mùa 1: chạy được khung UX end-to-end trên local theo flow đã chốt.
 
-First, run the development server:
+## Mục tiêu bản này
+
+- Không cần login, vào app dùng ngay.
+- Có 2 nhánh:
+1. Full flow: doll + base identity + chat + style direction + generate + preview + refine
+2. Fast flow: skip doll, upload ảnh thật và generate outfit ngay
+- Giao diện `Sakura Pastel` đồng nhất.
+- Chưa nối business logic backend thật.
+
+## Tech stack
+
+- `Next.js 16` (App Router)
+- `TypeScript`
+- `Tailwind CSS v4`
+- `shadcn/ui` primitives
+- `Supabase` (scaffold)
+- `Gemini` adapter (scaffold)
+
+## Chạy local
+
+```bash
+npm install
+npm run dev
+```
+
+Mở:
+
+```text
+http://localhost:3000
+```
+
+## Script
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run lint
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Route map Mùa 1 (App Router)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `/` Landing
+- `/studio/entry`
+- `/studio/create-doll`
+- `/studio/use-photo`
+- `/studio/photo-instant` (skip doll)
+- `/studio/base-identity`
+- `/studio/vibe`
+- `/studio/chat`
+- `/studio/style-direction`
+- `/studio/generate`
+- `/studio/preview`
+- `/studio/refine`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Chi tiết kiến trúc và mapping 1:1 xem tại:
 
-## Learn More
+- [MUA_1_APP_ROUTING.md](./MUA_1_APP_ROUTING.md)
 
-To learn more about Next.js, take a look at the following resources:
+## Cấu trúc chính
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+app/
+  page.tsx                    # landing
+  studio/
+    layout.tsx                # app shell (nav/progress/footer)
+    */page.tsx                # từng màn trong flow
+components/
+  studio/
+    app-shell.tsx             # shell dùng chung internal pages
+    primitives.tsx            # card/chip/cta/ui states
+lib/
+  studio-routes.ts            # metadata route + phase progress
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Biến môi trường
 
-## Deploy on Vercel
+File mẫu: `.env.example`  
+File local: `.env.local`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SECRET_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+GEMINI_API_KEY=
+SENTRY_DSN=
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scope chưa làm ở Mùa 1
+
+- Login/đăng ký đầy đủ
+- Social/community
+- Payment/affiliate
+- Admin
+- Marketplace/outbound shopping flow
+

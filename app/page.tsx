@@ -1,81 +1,123 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
+  ArrowRight,
   Crown,
-  Gem,
+  ImageUp,
   MessageCircle,
+  Palette,
+  Ruler,
   ScanLine,
-  Shirt,
   ShoppingBag,
   Sparkles,
+  Tags,
+  UserRound,
   Volume2,
   VolumeX,
   WandSparkles,
 } from "lucide-react";
 
-const featureCards = [
+type CoreSystem = {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  tags: string[];
+  highlighted?: boolean;
+};
+
+type JourneyStep = {
+  no: string;
+  title: string;
+  description: string;
+  icons: LucideIcon[];
+  chips: string[];
+};
+
+const coreSystems: CoreSystem[] = [
   {
-    title: "Trò chuyện stylist AI",
+    title: "Identity Layer",
     description:
-      "Trò chuyện với stylist cá nhân của bạn. Mô tả vibe và để AI chốt hướng phối phù hợp.",
-    icon: MessageCircle,
-    tags: ["Thời gian thực", "Trực quan"],
-    highlighted: false,
+      "Xác định đại diện của bạn bằng số đo thật hoặc ảnh chụp để làm nền cho toàn bộ đề xuất.",
+    icon: ScanLine,
+    tags: ["Số đo thật", "Ảnh chụp"],
   },
   {
-    title: "Tạo outfit",
+    title: "Vibe System",
     description:
-      "Tạo nhiều phương án outfit từ vibe với chất lượng hình ảnh đồng nhất, cao cấp.",
-    icon: WandSparkles,
-    tags: ["Bắt đầu tạo"],
+      "Hệ thống phong cách đa dạng giúp bạn chọn đúng mood trước khi tạo outfit.",
+    icon: Palette,
+    tags: ["Mood", "Style direction"],
+  },
+  {
+    title: "AI Stylist Chat",
+    description:
+      "Trò chuyện thông minh để AI hiểu rõ ngữ cảnh, mục tiêu và mức độ nổi bật bạn muốn.",
+    icon: MessageCircle,
+    tags: ["Làm rõ nhu cầu", "Tư vấn theo ngữ cảnh"],
     highlighted: true,
   },
   {
-    title: "Xem trước trên ảnh hoặc doll",
+    title: "Tủ Đồ Cá Nhân",
     description:
-      "Ưu tiên xem trước ảnh thật, dự phòng sang doll mượt khi cần để không gãy trải nghiệm.",
-    icon: ScanLine,
-    tags: ["Ưu tiên ảnh thật", "Sẵn sàng dự phòng"],
-    highlighted: false,
+      "Phối đồ thông minh từ vật phẩm có sẵn, tối ưu để vừa đẹp vừa dùng được ngoài đời.",
+    icon: ShoppingBag,
+    tags: ["Wardrobe mix", "Gợi ý thực dụng"],
   },
 ];
 
-const processSteps = [
+const journeySteps: JourneyStep[] = [
   {
     no: "01",
-    title: "Xác định vibe của bạn",
+    title: "Tạo Doll Của Bạn",
     description:
-      "Chọn mood, bối cảnh và mục tiêu phong cách trước khi tạo look.",
+      "Nhập thông số cơ thể hoặc upload ảnh để tạo nhân vật ảo theo tỷ lệ thật.",
+    icons: [Ruler, ImageUp],
+    chips: ["Dáng thật", "Ảnh thật"],
   },
   {
     no: "02",
-    title: "Trò chuyện với AI",
+    title: "Chọn Vibe Cá Nhân",
     description:
-      "Nói điều bạn muốn mặc. AI sẽ hỏi làm rõ nhanh để chốt chuẩn.",
+      "Chọn phong cách phù hợp cho phiên hiện tại: nhẹ nhàng, cá tính hoặc nổi bật.",
+    icons: [Palette, Sparkles],
+    chips: ["Tông màu", "Bối cảnh"],
   },
   {
     no: "03",
-    title: "Tạo tức thì",
+    title: "Hoàn Tất Onboarding",
     description:
-      "Tạo option đúng vibe và giải thích rõ vì sao mỗi look phù hợp.",
+      "Chọn nhanh tag sở thích như màu ưa thích, gu phối và mức độ thử nghiệm.",
+    icons: [Tags, WandSparkles],
+    chips: ["Màu", "Gu", "Thử nghiệm"],
   },
   {
     no: "04",
-    title: "Thử đồ ảo",
+    title: "Chat Với AI Stylist",
     description:
-      "Ưu tiên thử trên ảnh thật, rồi refine theo vòng lặp đến khi đúng ý.",
+      "Trao đổi mục tiêu outfit để AI đưa ra đề xuất sát nhu cầu và dễ áp dụng.",
+    icons: [MessageCircle, Sparkles],
+    chips: ["Gợi ý outfit", "Lý do phù hợp"],
   },
 ];
 
-const toolTiles = [
-  { label: "Giày", icon: Shirt },
-  { label: "Túi", icon: ShoppingBag },
-  { label: "Trang sức", icon: Gem },
-  { label: "Phụ kiện", icon: Sparkles },
+const demoChat = [
+  {
+    role: "AI",
+    text: "Chào bạn, mình là AI Stylist. Hôm nay bạn cần outfit cho dịp nào?",
+  },
+  {
+    role: "BẠN",
+    text: "Mình đi tiệc tối, muốn sexy nhưng vẫn kín đáo và sang.",
+  },
+  {
+    role: "AI",
+    text: "Gợi ý: đầm satin ôm vừa tông berry + blazer mỏng + giày quai mảnh ánh kim để giữ tổng thể tinh tế.",
+  },
 ];
 
 const BANNER_AUDIO_ONCE_KEY = "dollfit-banner-audio-once";
@@ -86,14 +128,22 @@ export default function LandingPage() {
   const [bannerSoundEnabled, setBannerSoundEnabled] = useState(false);
   const bannerVideoRef = useRef<HTMLVideoElement | null>(null);
 
-  const handleStartNow = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
+  const goWithFade = (path: string) => {
     if (isLeaving) return;
-
     setIsLeaving(true);
     window.setTimeout(() => {
-      router.push("/studio/entry");
+      router.push(path);
     }, 260);
+  };
+
+  const handleStartNow = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    goWithFade("/login");
+  };
+
+  const handleTryDemo = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    goWithFade("/studio/entry");
   };
 
   useEffect(() => {
@@ -184,31 +234,39 @@ export default function LandingPage() {
             <Link href="#home" className="hover:text-[#8a4853]">
               Trang chủ
             </Link>
-            <Link href="#features" className="hover:text-[#8a4853]">
-              Tính năng
+            <Link href="#core-features" className="hover:text-[#8a4853]">
+              Hệ thống cốt lõi
             </Link>
-            <Link href="#how-it-works" className="hover:text-[#8a4853]">
-              Cách hoạt động
+            <Link href="#journey" className="hover:text-[#8a4853]">
+              Hành trình
+            </Link>
+            <Link href="#chat-demo" className="hover:text-[#8a4853]">
+              Demo AI
             </Link>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="rounded-full border border-[rgba(215,193,195,0.9)] bg-[#fff7fa] px-3 py-1.5 text-xs font-semibold text-[#7b6671]">
-              Chế độ không đăng nhập
-            </span>
             <Link
               href="/studio/entry"
-              onClick={handleStartNow}
-              className="rounded-full bg-[linear-gradient(135deg,#8A4853_0%,#A6606B_100%)] px-5 py-2 text-sm font-semibold text-white"
+              onClick={handleTryDemo}
+              className="rounded-full border border-[rgba(138,72,83,0.35)] bg-[#fff7fa] px-4 py-2 text-sm font-semibold text-[#8a4853] transition-colors hover:bg-[#fcecf2]"
             >
-              Dùng ngay
+              Dùng thử 1 lần
+            </Link>
+            <Link
+              href="/login"
+              onClick={handleStartNow}
+              className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#8A4853_0%,#A6606B_100%)] px-4 py-2 text-sm font-semibold text-white"
+            >
+              <UserRound className="size-4" />
+              Đăng nhập / Đăng ký
             </Link>
           </div>
         </div>
       </header>
 
       <section id="home" className="relative overflow-hidden pb-0">
-        <div className="relative min-h-[68vh] w-full overflow-hidden border-y border-[rgba(215,193,195,0.3)] shadow-[0_20px_40px_rgba(138,72,83,0.08)] sm:min-h-[72vh]">
+        <div className="relative min-h-[80vh] w-full overflow-hidden border-y border-[rgba(215,193,195,0.3)] shadow-[0_20px_40px_rgba(138,72,83,0.08)]">
           <video
             ref={bannerVideoRef}
             autoPlay
@@ -216,12 +274,11 @@ export default function LandingPage() {
             playsInline
             preload="auto"
             poster="/3.png"
-            className="absolute inset-0 h-full w-full scale-[1.02] object-cover object-[center_45%] sm:scale-[1.03]"
+            className="absolute inset-0 h-full w-full scale-[1.03] object-cover object-center"
           >
             <source src="/bannervid.mp4" type="video/mp4" />
           </video>
-          <div className="absolute inset-0 bg-gradient-to-r from-[rgba(44,26,33,0.32)] via-[rgba(44,26,33,0.14)] to-[rgba(44,26,33,0.04)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_95%_92%,rgba(44,26,33,0.22)_0%,rgba(44,26,33,0.08)_24%,transparent_48%)]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[rgba(44,26,33,0.62)] via-[rgba(44,26,33,0.32)] to-[rgba(44,26,33,0.18)]" />
 
           <button
             type="button"
@@ -238,87 +295,90 @@ export default function LandingPage() {
             )}
           </button>
 
-          <div className="absolute left-4 top-4 rounded-full border border-white/60 bg-white/85 px-4 py-1.5 text-sm font-semibold text-[#8a4853] sm:left-8 sm:top-6">
-            Tạo kiểu chibi thế hệ mới
-          </div>
-
-          <div className="absolute left-4 bottom-24 max-w-[620px] text-white sm:left-8 sm:bottom-28 lg:left-12">
-            <h1 className="text-[clamp(2rem,5.1vw,4.2rem)] leading-[0.95] font-black drop-shadow-[0_8px_20px_rgba(43,28,34,0.45)]">
-              Stylist AI của bạn.
+          <div className="absolute left-4 top-6 max-w-[940px] text-white sm:left-8 lg:left-12">
+            <span className="inline-flex rounded-full border border-white/60 bg-white/20 px-4 py-1 text-sm font-semibold backdrop-blur-sm">
+              AI Fashion Studio Thế Hệ Mới
+            </span>
+            <h1 className="mt-5 text-[clamp(1.7rem,4.2vw,3.6rem)] leading-[0.98] font-black drop-shadow-[0_8px_24px_rgba(24,12,17,0.55)]">
+              DollFit - AI Fashion Studio
               <br />
-              Búp bê của bạn. Gu của bạn.
+              Cá Nhân Hóa Của Riêng Bạn
             </h1>
-            <p className="mt-3 max-w-[560px] text-[clamp(0.95rem,1.3vw,1.35rem)] leading-[1.45] text-white/95 drop-shadow-[0_4px_14px_rgba(43,28,34,0.45)]">
-              Từ vibe đến outfit chỉ trong vài giây. Bạn có thể bỏ qua bước tạo
-              doll và tải ảnh thật để tạo outfit ngay.
+            <p className="mt-3 max-w-[620px] text-[clamp(0.9rem,1.1vw,1.1rem)] leading-relaxed text-white/95">
+              Tạo nhân vật ảo theo tỷ lệ thật, chọn vibe và chat với AI Stylist
+              để nhận outfit hoàn hảo cho đúng bối cảnh bạn cần.
             </p>
-          </div>
 
-          <div className="absolute left-1/2 bottom-6 flex w-[calc(100%-24px)] -translate-x-1/2 flex-wrap justify-center gap-3 sm:w-auto">
-            <Link
-              href="/studio/entry"
-              onClick={handleStartNow}
-              className="rounded-full bg-[linear-gradient(135deg,#8A4853_0%,#A6606B_100%)] px-8 py-3 text-base font-bold text-white shadow-lg"
-            >
-              Dùng ngay
-            </Link>
-            <Link
-              href="/studio/create-doll"
-              className="rounded-full border border-white/80 bg-white/20 px-8 py-3 text-base font-bold text-white backdrop-blur"
-            >
-              Tạo doll của bạn
-            </Link>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link
+                href="/login"
+                onClick={handleStartNow}
+                className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#8A4853_0%,#A6606B_100%)] px-6 py-2.5 text-base font-bold text-white shadow-xl"
+              >
+                Bắt đầu ngay
+                <ArrowRight className="size-4" />
+              </Link>
+              <Link
+                href="/studio/entry"
+                onClick={handleTryDemo}
+                className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/20 px-6 py-2.5 text-base font-bold text-white backdrop-blur-sm"
+              >
+                Try Demo Nhanh
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="features" className="bg-[#f9f2f5] py-24">
+      <section id="core-features" className="bg-[#f9f2f5] py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-16 text-center">
+          <div className="mb-14 text-center">
             <h2 className="text-4xl font-black text-[#8a4853]">
-              Nền tảng styling chibi thế hệ mới
+              4 Hệ Thống Cốt Lõi Của DollFit
             </h2>
-            <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-[#8a4853]" />
+            <p className="mx-auto mt-3 max-w-3xl text-[#6f5963]">
+              Mỗi hệ thống đảm nhiệm một phần rõ ràng trong hành trình tạo outfit
+              cá nhân hóa, từ nhận diện đến phối đồ cuối cùng.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {featureCards.map((card) => (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+            {coreSystems.map((system) => (
               <article
-                key={card.title}
+                key={system.title}
                 className={
-                  card.highlighted
-                    ? "relative overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#8A4853_0%,#A6606B_100%)] p-10 text-white shadow-xl transition-transform duration-500 hover:-translate-y-2"
-                    : "rounded-[2rem] border border-[rgba(215,193,195,0.35)] bg-white p-10 shadow-[0_20px_40px_rgba(138,72,83,0.08)] transition-transform duration-500 hover:-translate-y-2"
+                  system.highlighted
+                    ? "relative overflow-hidden rounded-[2rem] bg-[linear-gradient(145deg,#8A4853_0%,#A6606B_100%)] p-7 text-white shadow-xl"
+                    : "rounded-[2rem] border border-[rgba(215,193,195,0.35)] bg-white p-7 shadow-[0_20px_40px_rgba(138,72,83,0.08)]"
                 }
               >
-                {card.highlighted ? (
-                  <div className="absolute -right-10 -bottom-10 h-44 w-44 rounded-full bg-white/10" />
-                ) : null}
                 <div
                   className={
-                    card.highlighted
-                      ? "relative mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-white/20"
-                      : "mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-[#feb6c4]/30 text-[#8a4853]"
+                    system.highlighted
+                      ? "mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20"
+                      : "mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f5d2d9]/45 text-[#8a4853]"
                   }
                 >
-                  <card.icon className="size-8" />
+                  <system.icon className="size-6" />
                 </div>
-                <h3 className="text-2xl font-bold">{card.title}</h3>
+                <h3 className="text-xl font-bold">{system.title}</h3>
                 <p
                   className={
-                    card.highlighted ? "mt-4 text-white/85" : "mt-4 text-[#524345]"
+                    system.highlighted
+                      ? "mt-3 text-sm leading-6 text-white/90"
+                      : "mt-3 text-sm leading-6 text-[#524345]"
                   }
                 >
-                  {card.description}
+                  {system.description}
                 </p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {card.tags.map((tag) => (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {system.tags.map((tag) => (
                     <span
                       key={tag}
                       className={
-                        card.highlighted
-                          ? "rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#8a4853]"
-                          : "rounded-full bg-[#f9f2f5] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#6e5d60]"
+                        system.highlighted
+                          ? "rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#8a4853]"
+                          : "rounded-full bg-[#fff1f6] px-3 py-1 text-xs font-semibold text-[#7d5764]"
                       }
                     >
                       {tag}
@@ -331,159 +391,145 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="how-it-works" className="bg-[#fff7fa] py-24">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-20 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div>
-            <span className="mb-4 block text-sm font-bold tracking-[0.2em] text-[#8a4853] uppercase">
-              Quy trình
-            </span>
-            <h2 className="mb-12 text-5xl leading-tight font-black text-[#1e1b1d]">
-              Tạo phép màu
-              <br />
-              trong 4 bước
-            </h2>
-            <div className="space-y-12">
-              {processSteps.map((step) => (
-                <div key={step.no} className="flex items-start gap-6">
-                  <span className="text-3xl font-black text-[#d7c1c3]">
-                    {step.no}
-                  </span>
-                  <div>
-                    <h4 className="mb-2 text-xl font-bold text-[#8a4853]">
-                      {step.title}
-                    </h4>
-                    <p className="text-[#524345]">{step.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-4 pt-12">
-              <div className="overflow-hidden rounded-[2rem] bg-[#f4ecef]">
-                <div className="relative aspect-square">
-                  <Image
-                    src="/1.png"
-                    alt="Hình minh họa phong cách 1"
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-              <div className="flex aspect-square items-center justify-center rounded-[2rem] bg-[#8a4853] text-white">
-                <Sparkles className="size-16" />
-              </div>
-            </div>
-            <div className="space-y-4">
-              <div className="overflow-hidden rounded-[2rem] bg-[#feb6c4]/60">
-                <div className="relative aspect-[4/5]">
-                  <Image
-                    src="/2.png"
-                    alt="Hình minh họa phong cách 2"
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-              <div className="overflow-hidden rounded-[2rem] bg-[#eee6e9]">
-                <div className="relative aspect-square">
-                  <Image
-                    src="/4.png"
-                    alt="Hình minh họa phong cách 3"
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-gradient-to-r from-[#f9f2f5] to-[#ffd9df1f] py-20">
+      <section id="journey" className="bg-[#fff7fa] py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[2rem] border border-[rgba(215,193,195,0.2)] bg-white/60 p-8 shadow-[0_20px_40px_rgba(138,72,83,0.08)] backdrop-blur-[20px]">
-            <div className="flex flex-col gap-8 md:flex-row md:items-stretch">
-              <div className="flex-1 space-y-6">
-                <div className="flex gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#8a4853] text-xs font-bold text-white">
-                    AI
-                  </div>
-                  <div className="rounded-2xl rounded-tl-none bg-white p-4 text-sm font-medium text-[#1e1b1d] shadow-sm">
-                    Chào bạn, mình là AI Stylist của DollFit. Sẵn sàng tạo một
-                    outfit thật hợp gu hôm nay chứ?
-                  </div>
-                </div>
-                <div className="flex flex-row-reverse gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#feb6c4] text-xs font-bold text-[#8a4853]">
-                    BẠN
-                  </div>
-                  <div className="rounded-2xl rounded-tr-none bg-[#8a4853] p-4 text-sm text-white shadow-sm">
-                    Mình muốn một đôi giày ánh kim hồng để hợp với vibe nổi bật.
-                  </div>
-                </div>
-              </div>
+          <div className="mb-14 text-center">
+            <h2 className="text-4xl font-black text-[#8a4853]">
+              Hành Trình Thời Trang Của Bạn
+            </h2>
+            <p className="mx-auto mt-3 max-w-3xl text-[#6f5963]">
+              Mô phỏng trực quan luồng entry 4 bước, để bạn thấy rõ cách DollFit
+              biến nhu cầu thành outfit cụ thể.
+            </p>
+          </div>
 
-              <div className="w-full rounded-[1.5rem] border border-white/60 bg-white/40 p-6 md:w-80">
-                <div className="grid grid-cols-2 gap-4">
-                  {toolTiles.map((tile) => (
-                    <button
-                      key={tile.label}
-                      type="button"
-                      className="group flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl bg-white transition-colors hover:bg-[#8a4853] hover:text-white"
-                    >
-                      <tile.icon className="size-5" />
-                      <span className="text-[10px] font-bold tracking-wide uppercase">
-                        {tile.label}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {journeySteps.map((step) => (
+              <article
+                key={step.no}
+                className="rounded-[2rem] border border-[rgba(215,193,195,0.35)] bg-white p-7 shadow-[0_20px_40px_rgba(138,72,83,0.08)]"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-3xl font-black text-[#d3b1bc]">{step.no}</span>
+                  <div className="flex items-center gap-2">
+                    {step.icons.map((Icon, index) => (
+                      <span
+                        key={`${step.no}-${index}`}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe8f0] text-[#8a4853]"
+                      >
+                        <Icon className="size-4.5" />
                       </span>
-                    </button>
+                    ))}
+                  </div>
+                </div>
+
+                <h3 className="mt-4 text-2xl font-bold text-[#8a4853]">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-[#524345]">
+                  {step.description}
+                </p>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {step.chips.map((chip) => (
+                    <span
+                      key={chip}
+                      className="rounded-full border border-[#f1d2dd] bg-[#fff7fa] px-3 py-1 text-xs font-semibold text-[#7d5764]"
+                    >
+                      {chip}
+                    </span>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  className="mt-6 w-full rounded-full bg-[linear-gradient(135deg,#8A4853_0%,#A6606B_100%)] py-3 text-base font-bold text-white"
-                >
-                  Tạo ngay
-                </button>
-              </div>
-            </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="relative overflow-hidden py-32">
-        <div className="pointer-events-none absolute top-1/2 left-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ffd9df33] blur-[120px]" />
-        <div className="relative z-10 mx-auto max-w-4xl px-8 text-center">
-          <div className="relative mb-12 inline-block">
+      <section id="chat-demo" className="bg-gradient-to-r from-[#f9f2f5] to-[#fff8f2] py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 text-center">
+            <h2 className="text-4xl font-black text-[#8a4853]">
+              Trò Chuyện Với Stylist AI
+            </h2>
+            <p className="mx-auto mt-3 max-w-3xl text-[#6f5963]">
+              Xem cách AI hiểu bối cảnh rồi đưa đề xuất outfit cụ thể, rõ lý do
+              và dễ áp dụng ngay.
+            </p>
+          </div>
+
+          <div className="rounded-[2rem] border border-[rgba(215,193,195,0.28)] bg-white/70 p-7 shadow-[0_20px_40px_rgba(138,72,83,0.08)] backdrop-blur-[14px]">
+            <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+              <div className="space-y-4">
+                {demoChat.map((msg, index) => (
+                  <div
+                    key={`${msg.role}-${index}`}
+                    className={
+                      msg.role === "AI"
+                        ? "mr-8 rounded-2xl rounded-tl-none border border-[rgba(215,193,195,0.45)] bg-white px-4 py-3 text-sm leading-6 text-[#4f3d40]"
+                        : "ml-8 rounded-2xl rounded-tr-none bg-[linear-gradient(135deg,#8A4853_0%,#A6606B_100%)] px-4 py-3 text-sm leading-6 text-white"
+                    }
+                  >
+                    <p className="mb-1 text-[11px] font-bold tracking-wide opacity-80">
+                      {msg.role}
+                    </p>
+                    {msg.text}
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-2xl border border-[rgba(215,193,195,0.35)] bg-white p-5">
+                <h3 className="text-lg font-bold text-[#8a4853]">
+                  Gợi ý outfit từ AI Stylist
+                </h3>
+                <ul className="mt-3 space-y-2 text-sm text-[#5d4c52]">
+                  <li>• Đầm satin tông berry, form ôm vừa.</li>
+                  <li>• Blazer mỏng phủ vai để cân độ sexy.</li>
+                  <li>• Giày quai mảnh ánh kim rose-gold.</li>
+                  <li>• Trang sức tối giản, nhấn vào cổ và tai.</li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden bg-[#fff7fa] py-20">
+        <div className="pointer-events-none absolute top-1/2 left-1/2 h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ffd9df33] blur-[120px]" />
+        <div className="relative z-10 mx-auto max-w-4xl px-6 py-12 text-center sm:px-10">
+          <div className="relative mb-8 inline-block">
             <Image
               src="/mascot-blue.png"
               alt="Mascot chibi xanh"
-              width={192}
-              height={192}
-              className="h-48 w-48 rounded-full border-4 border-white object-cover shadow-xl"
+              width={168}
+              height={168}
+              className="h-40 w-40 rounded-full border-4 border-white object-cover shadow-xl"
             />
-            <Sparkles className="absolute -right-4 top-10 size-9 animate-bounce text-[#e3c0a0]" />
-            <Sparkles className="absolute -right-1 top-6 size-4 animate-pulse text-[#f6d8ac]" />
+            <Sparkles className="absolute -right-3 top-8 size-7 animate-bounce text-[#e3c0a0]" />
           </div>
-          <h2 className="mb-8 text-5xl leading-tight font-black text-[#8a4853] md:text-6xl">
+
+          <h2 className="text-4xl leading-tight font-black text-[#8a4853] sm:text-5xl">
             Tủ đồ của bạn đang chờ
             <br />
             một cú chạm AI xinh xắn...
           </h2>
-          <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
-              href="/studio/entry"
+              href="/login"
               onClick={handleStartNow}
-              className="rounded-full bg-[linear-gradient(135deg,#8A4853_0%,#A6606B_100%)] px-12 py-5 text-lg font-black text-white shadow-2xl transition-transform hover:scale-105"
+              className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#8A4853_0%,#A6606B_100%)] px-10 py-3 text-base font-bold text-white shadow-[0_16px_28px_-16px_rgba(73,34,49,0.65)]"
             >
-              Trải nghiệm DollFit
+              Bắt đầu ngay
+              <ArrowRight className="size-4" />
             </Link>
             <Link
-              href="/studio/use-photo"
-              className="rounded-full px-12 py-5 text-lg font-bold text-[#8a4853] transition-colors hover:bg-[#8a48530d]"
+              href="/studio/entry"
+              onClick={handleTryDemo}
+              className="inline-flex items-center gap-2 rounded-full border border-[rgba(138,72,83,0.35)] bg-transparent px-10 py-3 text-base font-bold text-[#8a4853] transition-colors hover:bg-[#fff3f8]"
             >
-              Xem mẫu
+              Try Demo Nhanh
             </Link>
           </div>
         </div>
